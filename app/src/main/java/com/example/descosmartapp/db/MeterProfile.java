@@ -11,6 +11,6 @@ public class MeterProfile {
     public String meterNo;
     public double lowBalanceThreshold;
     public boolean isActive;
-    public long createdAt;
+    public long createdAt = System.currentTimeMillis();
     public String meterState; // Kept only for Room v1 schema compatibility.
 }

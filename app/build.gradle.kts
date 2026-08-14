@@ -2,12 +2,12 @@ plugins { alias(libs.plugins.android.application) }
 
 android {
     namespace = "com.example.descosmartapp"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.descosmartapp"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

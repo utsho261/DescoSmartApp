@@ -70,9 +70,9 @@ public class MeterManageAdapter extends RecyclerView.Adapter<MeterManageAdapter.
                 db.meterDao().update(meter);
                 return true;
             }, result -> {
-                dialog.dismiss();
+                if (isContextAlive()) dialog.dismiss();
                 refresh();
-            }, error -> Toast.makeText(context, "Could not rename the meter.", Toast.LENGTH_LONG).show());
+            }, error -> { if (isContextAlive()) Toast.makeText(context, "Could not rename the meter.", Toast.LENGTH_LONG).show(); });
         }));
         dialog.show();
     }
@@ -100,11 +100,11 @@ public class MeterManageAdapter extends RecyclerView.Adapter<MeterManageAdapter.
                 db.meterDao().update(meter);
                 return true;
             }, result -> {
-                dialog.dismiss();
+                if (isContextAlive()) dialog.dismiss();
                 WorkScheduler.scheduleAll(context);
-                Toast.makeText(context, String.format(Locale.ENGLISH, "Alert limit updated: BDT %.0f", threshold), Toast.LENGTH_SHORT).show();
+                if (isContextAlive()) Toast.makeText(context, String.format(Locale.ENGLISH, "Alert limit updated: BDT %.0f", threshold), Toast.LENGTH_SHORT).show();
                 refresh();
-            }, error -> Toast.makeText(context, "Could not update the alert limit.", Toast.LENGTH_LONG).show());
+            }, error -> { if (isContextAlive()) Toast.makeText(context, "Could not update the alert limit.", Toast.LENGTH_LONG).show(); });
         }));
         dialog.show();
     }
@@ -117,13 +117,21 @@ public class MeterManageAdapter extends RecyclerView.Adapter<MeterManageAdapter.
             context.getSharedPreferences("balance_alert_state", Context.MODE_PRIVATE).edit().remove("low_" + meter.id).apply();
             WorkScheduler.scheduleAll(context);
             refresh();
-        }, error -> Toast.makeText(context, "Could not delete the meter.", Toast.LENGTH_LONG).show())).setNegativeButton("Cancel", null).show();
+        }, error -> { if (isContextAlive()) Toast.makeText(context, "Could not delete the meter.", Toast.LENGTH_LONG).show(); })).setNegativeButton("Cancel", null).show();
     }
 
     private void refresh() {
         if (onRefresh != null) {
             onRefresh.run();
         }
+    }
+
+    private boolean isContextAlive() {
+        if (context instanceof android.app.Activity) {
+            android.app.Activity activity = (android.app.Activity) context;
+            return !activity.isFinishing() && !activity.isDestroyed();
+        }
+        return true;
     }
 
     static class VH extends RecyclerView.ViewHolder {

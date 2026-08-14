@@ -32,9 +32,6 @@ public final class DbExecutor {
     public static <T> void query(Callable<T> task, ResultCallback<T> callback) {
         query(task, callback, error -> {
             Log.e(TAG, "Database query failed", error);
-            if (callback != null) {
-                callback.onResult(null);
-            }
         });
     }
 

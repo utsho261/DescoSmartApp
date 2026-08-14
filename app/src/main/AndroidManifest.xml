@@ -65,7 +65,7 @@
         <receiver
             android:name=".worker.BootReceiver"
             android:enabled="true"
-            android:exported="false">
+            android:exported="true">
 
             <intent-filter>
 

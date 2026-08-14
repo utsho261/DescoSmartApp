@@ -66,7 +66,7 @@ public class DashboardFragment extends Fragment {
             return;
         }
         DbExecutor.query(() -> db.meterDao().getActiveMeter(), meter -> {
-            if (binding == null) {
+            if (binding == null || !isAdded()) {
                 return;
             }
             activeMeter = meter;
@@ -113,6 +113,7 @@ public class DashboardFragment extends Fragment {
 
     private void loadAll() {
         if (loading || activeMeter == null) {
+            if (activeMeter == null) renderNoMeter();
             return;
         }
         setLoading(true);
@@ -124,6 +125,10 @@ public class DashboardFragment extends Fragment {
                 return;
             }
             setLoading(false);
+            if (result == null) {
+                renderNoBalance();
+                return;
+            }
             updateUI(DescoService.toUiModel(result.customer, result.balance), result.balance != null);
         });
         loadMonthlyChart();
@@ -204,7 +209,8 @@ public class DashboardFragment extends Fragment {
     }
 
     private void loadMonthlyChart() {
-        if (activeMeter == null) {
+        if (activeMeter == null || activeMeter.accountNo == null) {
+            showChartEmpty();
             return;
         }
         DateRanges.MonthRange range = DateRanges.lastTwelveMonths(Calendar.getInstance());

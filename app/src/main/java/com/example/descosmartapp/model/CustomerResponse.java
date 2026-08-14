@@ -1,10 +1,13 @@
 package com.example.descosmartapp.model;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 
+@Keep
 public class CustomerResponse {
     public Customer data;
 
+    @Keep
     public static class Customer {
         public String accountNo;
         public String meterNo;

@@ -1,11 +1,14 @@
 package com.example.descosmartapp.model;
 
+import androidx.annotation.Keep;
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
 
+@Keep
 public class RechargeResponse {
     @SerializedName(value = "data", alternate = {"rechargeList", "list", "records", "history"}) public List<RechargeRecord> data;
 
+    @Keep
     public static class RechargeRecord {
         public String meterNo;
         @SerializedName(value = "totalAmount", alternate = {"amount", "rechargeAmount", "taka", "rechargeTaka", "rechargeAmountBDT", "totalTaka"}) public double amount;

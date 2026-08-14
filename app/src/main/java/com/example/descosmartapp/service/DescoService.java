@@ -58,19 +58,44 @@ public final class DescoService {
 
     // STRATEGY CONTEXT: Executes the selected DataCheck strategy and falls back to the second API when needed.
     private <T> void withFallback(Call<T> primaryCall, Call<T> fallbackCall, Callback<T> callback, DataCheck<T> dataCheck) {
+        String url = primaryCall.request().url().toString();
         primaryCall.enqueue(new Callback<T>() {
             @Override public void onResponse(Call<T> call, Response<T> response) {
                 if (response.isSuccessful() && response.body() != null && dataCheck.hasData(response.body())) {
+                    Log.d(TAG, "Primary API success: " + url);
                     callback.onResponse(call, response);
                 } else {
-                    fallbackCall.enqueue(callback);
+                    String error = response.errorBody() != null ? " | ErrorBody: " + response.message() : "";
+                    Log.w(TAG, "Primary API failed or empty: " + url + " | Code: " + response.code() + error);
+                    fallbackCall.enqueue(wrapFallback(callback, dataCheck));
                 }
             }
 
             @Override public void onFailure(Call<T> call, Throwable throwable) {
-                fallbackCall.enqueue(callback);
+                Log.e(TAG, "Primary API network error: " + url, throwable);
+                fallbackCall.enqueue(wrapFallback(callback, dataCheck));
             }
         });
+    }
+
+    private <T> Callback<T> wrapFallback(Callback<T> callback, DataCheck<T> dataCheck) {
+        return new Callback<T>() {
+            @Override public void onResponse(Call<T> call, Response<T> response) {
+                String url = call.request().url().toString();
+                if (response.isSuccessful() && response.body() != null && dataCheck.hasData(response.body())) {
+                    Log.d(TAG, "Fallback API success: " + url);
+                    callback.onResponse(call, response);
+                } else {
+                    String error = response.errorBody() != null ? " | ErrorBody: " + response.message() : "";
+                    Log.e(TAG, "Fallback API failed or empty: " + url + " | Code: " + response.code() + error);
+                    callback.onFailure(call, new Exception("Fallback data check failed or empty response"));
+                }
+            }
+            @Override public void onFailure(Call<T> call, Throwable t) {
+                Log.e(TAG, "Fallback API network error: " + call.request().url(), t);
+                callback.onFailure(call, t);
+            }
+        };
     }
 
     public void fetchCustomerByAccount(String accountNo, Callback<CustomerResponse> callback) {
@@ -301,10 +326,7 @@ public final class DescoService {
         return balance <= threshold;
     }
 
-    public static boolean sendLowBalanceAlert(Context context, String title, String message, String tag) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            return false;
-        }
+    public static void initNotificationChannel(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "DESCO Balance Alerts", NotificationManager.IMPORTANCE_HIGH);
             channel.enableVibration(true);
@@ -314,14 +336,33 @@ public final class DescoService {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    public static boolean sendLowBalanceAlert(Context context, String title, String message, String tag) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            Log.e(TAG, "Notification permission NOT granted. Cannot send alert.");
+            return false;
+        }
+        initNotificationChannel(context);
         Intent intent = new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, tag.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID).setSmallIcon(R.drawable.ic_warning).setContentTitle(title).setContentText(message).setStyle(new NotificationCompat.BigTextStyle().bigText(message)).setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_ALARM).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(pendingIntent);
+        int tagHash = tag != null ? tag.hashCode() : 0;
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, tagHash, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_warning)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+                .setPriority(NotificationCompat.PRIORITY_MAX) // সর্বোচ্চ প্রায়োরিটি
+                .setDefaults(NotificationCompat.DEFAULT_ALL) // সাউন্ড, ভাইব্রেশন সব চালু
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent);
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) {
             return false;
         }
-        int notificationId = 2000 + (tag.hashCode() & 0x7fffffff) % 100000;
+        int notificationId = 2000 + (tagHash & 0x7fffffff) % 100000;
         manager.notify(tag, notificationId, builder.build());
         return true;
     }

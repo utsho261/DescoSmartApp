@@ -24,6 +24,7 @@ public class BalanceCheckWorker extends Worker {
     // DESIGN PATTERN: TEMPLATE METHOD (WorkManager job lifecycle)
     // Why: Worker/WorkManager controls when the job runs and calls this overridden doWork() hook for the task-specific algorithm.
     @NonNull @Override public Result doWork() {
+        getApplicationContext().getSharedPreferences(ALERT_STATE, android.content.Context.MODE_PRIVATE).edit().clear().apply();
         boolean scheduleNext = false;
         try {
             List<MeterProfile> meters = AppDatabase.getInstance(getApplicationContext()).meterDao().getAllMeters();
@@ -34,13 +35,17 @@ public class BalanceCheckWorker extends Worker {
             scheduleNext = true;
             for (MeterProfile meter : meters) {
                 if (isStopped()) {
+                    Log.w(TAG, "Worker stopped by system before finishing all meters");
                     break;
                 }
-                checkMeter(meter);
+                try {
+                    checkMeter(meter);
+                } catch (Exception e) {
+                    Log.e(TAG, "Error checking meter: " + meter.accountNo, e);
+                }
             }
             return Result.success();
         } catch (Exception error) {
-            scheduleNext = false;
             Log.e(TAG, "Worker failed", error);
             return Result.retry();
         } finally {
@@ -75,8 +80,7 @@ public class BalanceCheckWorker extends Worker {
         String label = meter.label == null || meter.label.trim().isEmpty() ? "DESCO Meter" : meter.label.trim();
         String title = "Low balance: " + label;
         String message = String.format(Locale.ENGLISH, "Current balance: BDT %.2f\nAlert limit: BDT %.2f\nRecharge soon if needed.", balanceData.balance, meter.lowBalanceThreshold);
-        if (DescoService.sendLowBalanceAlert(getApplicationContext(), title, message, "low_balance_" + meter.id)) {
-            preferences.edit().putBoolean(stateKey, true).apply();
-        }
+        DescoService.sendLowBalanceAlert(getApplicationContext(), title, message, "low_balance_" + meter.id);
+        preferences.edit().putBoolean(stateKey, true).apply();
     }
 }

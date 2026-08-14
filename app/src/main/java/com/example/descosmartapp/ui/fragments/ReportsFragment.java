@@ -54,10 +54,12 @@ public class ReportsFragment extends Fragment {
         if (binding == null) {
             return;
         }
+        Context context = getContext();
+        if (context == null) return;
         setGenerating(true, "Finding active meter...");
-        Context appContext = requireContext().getApplicationContext();
+        Context appContext = context.getApplicationContext();
         DbExecutor.query(() -> AppDatabase.getInstance(appContext).meterDao().getActiveMeter(), meter -> {
-            if (binding == null) {
+            if (binding == null || !isAdded()) {
                 return;
             }
             if (meter == null) {
@@ -75,12 +77,16 @@ public class ReportsFragment extends Fragment {
             if (!state.completed()) {
                 return;
             }
-            if (binding == null) {
+            if (binding == null || !isAdded()) {
                 return;
             }
             if (state.recharges == null || !state.recharges.hasAnyResponse()) {
                 finishWithError("Recharge data could not be loaded from DESCO.");
                 return;
+            }
+            if (state.recharges.records == null || state.recharges.records.isEmpty()) {
+                Context toastCtx = getContext();
+                if (toastCtx != null) Toast.makeText(toastCtx, "No recharge history found, but generating report with current balance.", Toast.LENGTH_LONG).show();
             }
             generatePdf(appContext, meter, state.customerBalance, state.recharges);
         };
@@ -103,7 +109,8 @@ public class ReportsFragment extends Fragment {
                 return;
             }
             setGenerating(false, savedPath == null ? "PDF report generation failed." : "PDF report saved successfully:\n" + savedPath);
-            Toast.makeText(requireContext(), savedPath == null ? "Could not save the PDF report." : "PDF saved in Downloads/DescoReports", Toast.LENGTH_LONG).show();
+            Context toastCtx = getContext();
+            if (toastCtx != null) Toast.makeText(toastCtx, savedPath == null ? "Could not save the PDF report." : "PDF saved in Downloads/DescoReports", Toast.LENGTH_LONG).show();
         }, error -> finishWithError("PDF report generation failed."));
     }
 
@@ -122,7 +129,8 @@ public class ReportsFragment extends Fragment {
             return;
         }
         setGenerating(false, message);
-        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+        Context toastCtx = getContext();
+        if (toastCtx != null) Toast.makeText(toastCtx, message, Toast.LENGTH_LONG).show();
     }
 
     private static final class ReportState {

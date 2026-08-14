@@ -16,12 +16,20 @@ public final class DateRanges {
 
     public static RechargeYear rechargeYear(Calendar today) {
         Calendar end = (Calendar) today.clone();
+        
         Calendar middle = (Calendar) today.clone();
         middle.add(Calendar.MONTH, -6);
+        // Ensure we are at the end of the previous range for 'middle'
+        middle.set(Calendar.DAY_OF_MONTH, middle.getActualMaximum(Calendar.DAY_OF_MONTH));
+        
         Calendar recentStart = (Calendar) middle.clone();
         recentStart.add(Calendar.DAY_OF_MONTH, 1);
+        
         Calendar start = (Calendar) today.clone();
         start.add(Calendar.MONTH, -12);
+        // Start from the first day of that month to be safe
+        start.set(Calendar.DAY_OF_MONTH, 1);
+        
         return new RechargeYear(formatDate(start), formatDate(middle), formatDate(recentStart), formatDate(end));
     }
 

@@ -16,11 +16,13 @@ import com.example.descosmartapp.databinding.ActivityMainBinding;
 import com.example.descosmartapp.db.AppDatabase;
 import com.example.descosmartapp.db.DbExecutor;
 import com.example.descosmartapp.db.MeterProfile;
+import com.example.descosmartapp.service.DescoService;
 import com.example.descosmartapp.ui.fragments.DashboardFragment;
 import com.example.descosmartapp.ui.fragments.HistoryFragment;
 import com.example.descosmartapp.ui.fragments.ReportsFragment;
 import com.example.descosmartapp.ui.fragments.SettingsFragment;
 import com.example.descosmartapp.utils.UiInsets;
+import com.example.descosmartapp.worker.WorkScheduler;
 import java.util.Collections;
 import java.util.List;
 
@@ -28,8 +30,6 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private AppDatabase db;
 
-    // DESIGN PATTERN: TEMPLATE METHOD (Android Activity lifecycle)
-    // Why: AppCompatActivity defines the lifecycle algorithm and calls this overridden onCreate() hook for screen-specific setup.
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -37,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
         UiInsets.applySystemBars(this);
         db = AppDatabase.getInstance(this);
         requestNotificationPermission();
+        DescoService.initNotificationChannel(this);
+        WorkScheduler.resetSchedule(this);
         binding.btnSwitchMeter.setOnClickListener(view -> showMeterSwitchDialog());
         binding.bottomNav.setOnItemSelectedListener(item -> {
             Fragment fragment;
@@ -67,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
 
     public void updateMeterHeader() {
         DbExecutor.query(() -> db.meterDao().getActiveMeter(), active -> {
-            if (isFinishing()) {
+            if (isFinishing() || isDestroyed()) {
                 return;
             }
             binding.tvActiveMeter.setText(active == null ? "No active meter" : active.label + "  (" + active.accountNo + ")");
@@ -95,6 +97,7 @@ public class MainActivity extends AppCompatActivity {
                     db.meterDao().activateMeter(selected.id);
                     return true;
                 }, ignored -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updateMeterHeader();
                     if (binding.bottomNav.getSelectedItemId() == R.id.nav_dashboard) {
                         showFragment(new DashboardFragment());

@@ -1,6 +1,7 @@
 package com.example.descosmartapp.ui.fragments;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -60,7 +61,9 @@ public class SettingsFragment extends Fragment {
                 return;
             }
             List<MeterProfile> meters = result == null ? Collections.emptyList() : result;
-            binding.recyclerMeters.setAdapter(new MeterManageAdapter(meters, requireContext(), db, this::loadMeters));
+            Context context = getContext();
+            if (context == null) return;
+            binding.recyclerMeters.setAdapter(new MeterManageAdapter(meters, context, db, this::loadMeters));
         });
     }
 

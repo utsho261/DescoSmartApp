@@ -1,5 +1,6 @@
 package com.example.descosmartapp.ui.fragments;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -26,9 +27,11 @@ public class HistoryFragment extends Fragment {
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentHistoryBinding.inflate(inflater, container, false);
-        binding.recyclerHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
-        DbExecutor.query(() -> AppDatabase.getInstance(requireContext()).meterDao().getActiveMeter(), meter -> {
-            if (binding == null) {
+        Context context = getContext();
+        if (context == null) return binding.getRoot();
+        binding.recyclerHistory.setLayoutManager(new LinearLayoutManager(context));
+        DbExecutor.query(() -> AppDatabase.getInstance(context).meterDao().getActiveMeter(), meter -> {
+            if (binding == null || !isAdded()) {
                 return;
             }
             if (meter == null) {
@@ -44,6 +47,10 @@ public class HistoryFragment extends Fragment {
         showLoading();
         DescoService.getInstance().fetchRechargeYear(accountNo, result -> {
             if (binding == null) {
+                return;
+            }
+            if (result == null || result.records == null) {
+                showEmpty("Failed to load recharge history");
                 return;
             }
             Log.d(TAG, "Recharge records: " + result.records.size());
@@ -64,6 +71,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void showData(List<RechargeResponse.RechargeRecord> records, boolean completeData) {
+        if (binding == null) return;
         binding.progressHistory.setVisibility(View.GONE);
         binding.tvEmpty.setVisibility(View.GONE);
         if (completeData) {
@@ -71,7 +79,10 @@ public class HistoryFragment extends Fragment {
         } else {
             binding.tvMonthTotal.setText("Incomplete");
             binding.tvYearTotal.setText("Incomplete");
-            Toast.makeText(requireContext(), "Some recharge data could not be loaded, so totals are hidden.", Toast.LENGTH_LONG).show();
+            Context context = getContext();
+            if (context != null) {
+                Toast.makeText(context, "Some recharge data could not be loaded, so totals are hidden.", Toast.LENGTH_LONG).show();
+            }
         }
         binding.recyclerHistory.setAdapter(new RechargeAdapter(records));
         binding.recyclerHistory.setVisibility(View.VISIBLE);
@@ -94,10 +105,15 @@ public class HistoryFragment extends Fragment {
         double yearTotal = 0;
         for (RechargeResponse.RechargeRecord record : records) {
             try {
-                if (record.rechargeDate == null || record.rechargeDate.length() < 7) {
-                    continue;
+                if (record.rechargeDate == null) continue;
+                String rawDate = record.rechargeDate.replace("T", " ").trim();
+                String cleanDate;
+                if (rawDate.contains(" ")) {
+                    cleanDate = rawDate.split(" ")[0];
+                } else {
+                    cleanDate = rawDate;
                 }
-                String[] parts = record.rechargeDate.replace("T", " ").substring(0, Math.min(10, record.rechargeDate.length())).trim().split("-");
+                String[] parts = cleanDate.split("-");
                 if (parts.length < 2) {
                     continue;
                 }

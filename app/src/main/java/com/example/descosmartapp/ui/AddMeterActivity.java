@@ -29,11 +29,19 @@ public class AddMeterActivity extends AppCompatActivity {
             Toast.makeText(this, "Enter an account or meter number", Toast.LENGTH_SHORT).show();
             return;
         }
+        binding.btnAdd.setEnabled(false);
         if (!label.isEmpty()) {
             addMeter(input, label);
             return;
         }
-        DbExecutor.query(() -> AppDatabase.getInstance(this).meterDao().getCount(), count -> addMeter(input, "Meter " + ((count == null ? 0 : count) + 1)), error -> Toast.makeText(this, "Could not read saved meters.", Toast.LENGTH_LONG).show());
+        DbExecutor.query(() -> AppDatabase.getInstance(this).meterDao().getCount(), count -> {
+            if (isFinishing()) return;
+            addMeter(input, "Meter " + ((count == null ? 0 : count) + 1));
+        }, error -> {
+            if (isFinishing()) return;
+            binding.btnAdd.setEnabled(true);
+            Toast.makeText(this, "Could not read saved meters.", Toast.LENGTH_LONG).show();
+        });
     }
 
     private void addMeter(String input, String label) {

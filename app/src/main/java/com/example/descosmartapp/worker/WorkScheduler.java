@@ -12,7 +12,7 @@ import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
 
 public final class WorkScheduler {
-    private static final int[][] CHECK_TIMES = {{7, 0}, {10, 0}, {13, 0}, {17, 0}, {21, 0}};
+    private static final int[][] CHECK_TIMES = {{7, 0}, {10, 0}, {13, 0}, {17, 0}, {18, 3}, {21, 0}};
     private static final String UNIQUE_WORK_NAME = "balance_check_chain";
     private static final String WORK_TAG = "balance_check";
 
@@ -25,7 +25,7 @@ public final class WorkScheduler {
         scheduleIfMetersExist(context, ExistingWorkPolicy.REPLACE);
     }
     public static void scheduleNextFromWorker(Context context) {
-        enqueue(context.getApplicationContext(), ExistingWorkPolicy.APPEND_OR_REPLACE);
+        enqueue(context.getApplicationContext(), ExistingWorkPolicy.REPLACE);
     }
 
     private static void scheduleIfMetersExist(Context context, ExistingWorkPolicy policy) {

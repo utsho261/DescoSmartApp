@@ -45,6 +45,7 @@ public final class MeterRegistration {
             MeterProfile existing = db.meterDao().findDuplicate(customer.accountNo, customer.meterNo);
             if (existing != null) {
                 if (mode == Mode.FIRST_METER) {
+                    db.meterDao().deactivateAll();
                     db.meterDao().activateMeter(existing.id);
                     return new SaveResult(Status.EXISTING_ACTIVATED, existing.id);
                 }

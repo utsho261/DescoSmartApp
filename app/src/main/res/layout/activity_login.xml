@@ -74,14 +74,14 @@
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusTopStart="14dp"
                     app:boxStrokeColor="@color/brand_primary"
-                    app:hintTextColor="@color/text_secondary">
+                    app:hintTextColor="@color/text_secondary"
+                    app:placeholderText="e.g. 31228161 or 661120137097">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:digits="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-"
-                        android:hint="e.g. 31228161 or 661120137097"
                         android:inputType="text"
                         android:minHeight="56dp"
                         android:textColor="@color/text_primary"
@@ -101,13 +101,13 @@
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusTopStart="14dp"
                     app:boxStrokeColor="@color/brand_primary"
-                    app:hintTextColor="@color/text_secondary">
+                    app:hintTextColor="@color/text_secondary"
+                    app:placeholderText="e.g. Home, Office">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="e.g. Home, Office"
                         android:minHeight="56dp"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_tertiary"
