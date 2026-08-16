@@ -21,8 +21,8 @@ public class BalanceCheckWorker extends Worker {
         super(context, params);
     }
 
-    // DESIGN PATTERN: TEMPLATE METHOD (WorkManager job lifecycle)
-    // Why: Worker/WorkManager controls when the job runs and calls this overridden doWork() hook for the task-specific algorithm.
+    // DESIGN PATTERN: TEMPLATE METHOD (Master Plan)
+    // Why: WorkManager has a master plan for running background jobs. We only provide the main logic inside doWork().
     @NonNull @Override public Result doWork() {
         getApplicationContext().getSharedPreferences(ALERT_STATE, android.content.Context.MODE_PRIVATE).edit().clear().apply();
         boolean scheduleNext = false;

@@ -23,6 +23,8 @@ public final class ApiClient {
     private ApiClient() {}
 
     public static Retrofit getClient(String baseUrl) {
+        // DESIGN PATTERN: BUILDER (Step-by-Step Builder)
+        // Why: We set up complex objects (like network clients) one setting at a time until they are ready.
         return CACHE.computeIfAbsent(baseUrl, url -> new Retrofit.Builder()
                 .baseUrl(url)
                 .client(HTTP_CLIENT)

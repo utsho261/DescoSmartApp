@@ -19,8 +19,8 @@ import com.example.descosmartapp.worker.WorkScheduler;
 import java.util.List;
 import java.util.Locale;
 
-// DESIGN PATTERN: ADAPTER
-// Why: Converts MeterProfile data into manageable RecyclerView rows and connects row actions to the UI.
+// DESIGN PATTERN: ADAPTER (Translator)
+// Why: It takes raw data from the database and turns it into a list that you can see on the screen.
 public class MeterManageAdapter extends RecyclerView.Adapter<MeterManageAdapter.VH> {
     private final List<MeterProfile> meters;
     private final Context context;

@@ -8,7 +8,8 @@ import androidx.room.RoomDatabase;
 @Database(entities = {MeterProfile.class}, version = 1, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
     // DESIGN PATTERN: SINGLETON
-    // Why: The whole app shares one Room database instance.
+    // Why: Only ONE database object exists for the whole app. This saves memory and keeps data safe.
+    // Runtime: It checks if an object exists. If not, it creates one. If yes, it gives you the same one.
     private static volatile AppDatabase instance;
 
     public abstract MeterDao meterDao();

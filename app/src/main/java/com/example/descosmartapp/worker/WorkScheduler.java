@@ -12,7 +12,7 @@ import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
 
 public final class WorkScheduler {
-    private static final int[][] CHECK_TIMES = {{7, 0}, {10, 0}, {13, 0}, {17, 0}, {18, 3}, {21, 0}};
+    private static final int[][] CHECK_TIMES = {{7, 0}, {10, 0}, {13, 0}, {17, 0}, {21, 0}};
     private static final String UNIQUE_WORK_NAME = "balance_check_chain";
     private static final String WORK_TAG = "balance_check";
 
@@ -40,8 +40,8 @@ public final class WorkScheduler {
     }
 
     private static void enqueue(Context context, ExistingWorkPolicy policy) {
-        // DESIGN PATTERN: BUILDER
-        // Why: Constraints.Builder and OneTimeWorkRequest.Builder create configured WorkManager objects step by step.
+        // DESIGN PATTERN: BUILDER (Step-by-Step Builder)
+        // Why: We set up complex background tasks one setting at a time (like requiring internet) before starting them.
         Constraints constraints = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(BalanceCheckWorker.class).setConstraints(constraints).setInitialDelay(ScheduleCalculator.nextDelay(Calendar.getInstance(), CHECK_TIMES), TimeUnit.MILLISECONDS).addTag(WORK_TAG).build();
         WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK_NAME, policy, request);

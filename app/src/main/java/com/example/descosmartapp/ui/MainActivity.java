@@ -31,6 +31,8 @@ public class MainActivity extends AppCompatActivity {
     private AppDatabase db;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
+        // DESIGN PATTERN: TEMPLATE METHOD (Master Plan)
+        // Why: The Android system has a master plan for starting a screen. We just plug our own code into its empty spots.
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

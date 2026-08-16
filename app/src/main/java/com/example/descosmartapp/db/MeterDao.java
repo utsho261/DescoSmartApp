@@ -8,8 +8,9 @@ import androidx.room.Transaction;
 import androidx.room.Update;
 import java.util.List;
 
-// DESIGN PATTERN: DAO (Data Access Object)
-// Why: All Room/SQL operations for MeterProfile are kept behind this interface, away from UI code.
+// DESIGN PATTERN: DAO (Database Manager)
+// Why: It keeps all database commands (like save or delete) in one place so the rest of the code stays clean.
+// Runtime: Room auto-generates the real code for these commands for us.
 @Dao
 public interface MeterDao {
     @Insert long insert(MeterProfile meter);

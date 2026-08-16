@@ -29,8 +29,9 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// DESIGN PATTERN: FACADE
-// Why: UI classes call simple methods such as fetchBalance() and fetchRechargeYear(), while this class hides Retrofit, fallback APIs, response checks and data merging.
+// DESIGN PATTERN: FACADE (Simple Controller)
+// Why: Instead of complex network code, the UI calls one simple method. It also handles switching to a backup API automatically.
+// Runtime: When the UI calls a method, it handles all the background work (like switching APIs or merging data) silently.
 public final class DescoService {
     private static final String TAG = "DescoService";
     private static final String CHANNEL_ID = "desco_urgent";
@@ -40,7 +41,8 @@ public final class DescoService {
     private DescoService() {}
 
     // DESIGN PATTERN: SINGLETON
-    // Why: One shared DescoService instance handles API operations throughout the app.
+    // Why: Only ONE service object exists to handle all API calls.
+    // Runtime: It creates the object only when it is needed for the first time.
     private static final class Holder {
         private static final DescoService INSTANCE = new DescoService();
     }
@@ -49,14 +51,12 @@ public final class DescoService {
     }
 
     public interface DataCallback<T> { void onResult(T result); }
-    // DESIGN PATTERN: STRATEGY
-    // Why: Each endpoint supplies its own response-validation rule through DataCheck,
-    // while withFallback() keeps the common request algorithm unchanged.
+    // DESIGN PATTERN: STRATEGY (Reusable Rule)
+    // Why: We pass different rules (like checking if data is missing) to one common function to reuse code.
     private interface DataCheck<T> {
         boolean hasData(T body);
     }
 
-    // STRATEGY CONTEXT: Executes the selected DataCheck strategy and falls back to the second API when needed.
     private <T> void withFallback(Call<T> primaryCall, Call<T> fallbackCall, Callback<T> callback, DataCheck<T> dataCheck) {
         String url = primaryCall.request().url().toString();
         primaryCall.enqueue(new Callback<T>() {
@@ -65,6 +65,7 @@ public final class DescoService {
                     Log.d(TAG, "Primary API success: " + url);
                     callback.onResponse(call, response);
                 } else {
+                    // API CHANGE: If the first API fails or has no data, we switch to the backup (fallback) API here.
                     String error = response.errorBody() != null ? " | ErrorBody: " + response.message() : "";
                     Log.w(TAG, "Primary API failed or empty: " + url + " | Code: " + response.code() + error);
                     fallbackCall.enqueue(wrapFallback(callback, dataCheck));
@@ -72,6 +73,7 @@ public final class DescoService {
             }
 
             @Override public void onFailure(Call<T> call, Throwable throwable) {
+                // API CHANGE: If there is a network error in the first API, we switch to the backup API here.
                 Log.e(TAG, "Primary API network error: " + url, throwable);
                 fallbackCall.enqueue(wrapFallback(callback, dataCheck));
             }
@@ -347,13 +349,15 @@ public final class DescoService {
         Intent intent = new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         int tagHash = tag != null ? tag.hashCode() : 0;
         PendingIntent pendingIntent = PendingIntent.getActivity(context, tagHash, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        // DESIGN PATTERN: BUILDER (Step-by-Step Builder)
+        // Why: Used to set up complex things (like notifications) one step at a time.
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_warning)
                 .setContentTitle(title)
                 .setContentText(message)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
-                .setPriority(NotificationCompat.PRIORITY_MAX) // সর্বোচ্চ প্রায়োরিটি
-                .setDefaults(NotificationCompat.DEFAULT_ALL) // সাউন্ড, ভাইব্রেশন সব চালু
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)

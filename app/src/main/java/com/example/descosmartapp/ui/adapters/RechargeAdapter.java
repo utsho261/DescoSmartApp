@@ -9,8 +9,8 @@ import com.example.descosmartapp.model.RechargeResponse;
 import java.util.List;
 import java.util.Locale;
 
-// DESIGN PATTERN: ADAPTER
-// Why: Converts RechargeRecord model objects into RecyclerView item views without changing the model or RecyclerView.
+// DESIGN PATTERN: ADAPTER (Translator)
+// Why: It takes raw data and turns it into a list that you can see on the screen.
 public class RechargeAdapter extends RecyclerView.Adapter<RechargeAdapter.VH> {
     private final List<RechargeResponse.RechargeRecord> records;
 
@@ -18,8 +18,8 @@ public class RechargeAdapter extends RecyclerView.Adapter<RechargeAdapter.VH> {
         this.records = records;
     }
 
-    // DESIGN PATTERN: TEMPLATE METHOD (RecyclerView rendering lifecycle)
-    // Why: RecyclerView.Adapter defines the list-rendering algorithm and calls these overridden methods as customizable steps.
+    // DESIGN PATTERN: TEMPLATE METHOD (Master Plan)
+    // Why: The system has a master plan for showing lists. We just plug our specific code into its empty spots.
     @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new VH(ItemRechargeBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
