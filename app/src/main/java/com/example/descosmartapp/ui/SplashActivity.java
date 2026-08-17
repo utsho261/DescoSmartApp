@@ -30,16 +30,18 @@ public class SplashActivity extends AppCompatActivity {
             if (isFinishing()) {
                 return;
             }
-            Intent intent;
-            if (active == null) {
-                WorkScheduler.cancelAll(this);
-                intent = new Intent(this, LoginActivity.class);
-            } else {
-                WorkScheduler.scheduleAll(this);
-                intent = new Intent(this, MainActivity.class);
-            }
-            startActivity(intent);
-            finish();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                Intent intent;
+                if (active == null) {
+                    WorkScheduler.cancelAll(this);
+                    intent = new Intent(this, LoginActivity.class);
+                } else {
+                    WorkScheduler.scheduleAll(this);
+                    intent = new Intent(this, MainActivity.class);
+                }
+                startActivity(intent);
+                finish();
+            }, 1200); // 1.2 second delay to show the branding
         });
     }
 }

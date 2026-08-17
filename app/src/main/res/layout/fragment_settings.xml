@@ -71,5 +71,15 @@
             android:textColor="@color/brand_primary"
             app:backgroundTint="@color/surface"
             app:strokeColor="@color/border" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:text="@string/developed_by"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:alpha="0.6" />
     </LinearLayout>
 </LinearLayout>
